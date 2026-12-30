@@ -1,0 +1,37 @@
+# Local installation and generated packages
+/runtime/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.zip.sha256
+/node_modules/
+/output/
+/tmp/
+/coverage/
+/升级待办.md
+
+# Private local profiles, pairing information and evidence
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.key
+*.pem
+*.pfx
+*.p12
+auth.json
+session.json
+config.toml
+/.codex/
+/CodexTeam-M1/
+/a2a/
+/local-desks/
+/evidence/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
