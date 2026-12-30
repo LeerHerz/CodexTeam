@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ico binary
+NODE-LICENSE.txt -text
+WEBVIEW2-LICENSE.txt -text
+WEBVIEW2-NOTICE.txt -text
