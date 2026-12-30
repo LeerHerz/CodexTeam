@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempDisposableSync,renameSync,mkdirSync,writeFileSync,readFileSync,realpathSync} from 'node:fs';
+import {join,dirname,basename} from 'node:path';
+import {png} from './asset-sample.mjs';
+import {randomUUID} from 'node:crypto';
+import {fixture} from './network-fixture.mjs';
+import {Store} from '../lib/store.mjs';
+import {TeamSpace} from '../lib/team-domain.mjs';
+import {GrantLedger} from '../lib/grants.mjs';
+import {sum} from '../lib/transport.mjs';
+
+const asset=(d,action,params={})=>d.act('assets',{payload:{action,...params}});
+const uid=()=>randomUUID();
+const demo={title:'选出两个角色局部方案',kind:'asset',criteria:'核对原图编号、透明通道与宽高。',worker:'bravo',reviewer:'charlie'};
+test('A10 / A11 · independent archive, numbered previews, two-party requests, original checks, audit, selection and revocation',{timeout:125000},async()=>{
+  const base=realpathSync(process.env.CT_TEST_ART_ROOT||process.cwd()),fixtureDir=mkdtempDisposableSync(join(base,'ct-images-'));
+  const root=join(fixtureDir.path,'drawings');
+  mkdirSync(root);
+  const f=await fixture();
+  try{
+    const {a,b,c}=await f.startTeam();
+    const {id}=await a.tool('team_a2a_dispatch',demo);
+    const apply=(d,scope,more={})=>d.tool('team_asset_request',{task:id,owner:'bravo',scope,query:'工作室角色测试稿',purpose:'仅供本任务复核',...more});
+    const grant=(key,numbers)=>asset(b,'grant',{id:key,numbers,minutes:25,confirmed:true});
+    const read=(d,key,number)=>asset(d,'get',{id:key,number});
+    const index=archive=>asset(b,'index',{path:root,archive,history:true,confirmed:true});
+    const items=[];
+    for(let i=1;i<=12;i++){
+      const file='drawing-'+String(i).padStart(2,'0')+'.png',bytes=png(i);
+      writeFileSync(join(root,file),bytes);
+      items.push({file,label:'方案 '+i,origin:'评审纪要',tags:'角色 / 测试',sha256:sum(bytes),...i===7?{reason:'轮廓清楚',prompt:'合成测试色块',source:'drawing.psd'}:{}});
+    }
+    writeFileSync(join(root,'drawing.psd'),'synthetic source file');
+    writeFileSync(join(root,'z-copy.png'),png(12));
+    writeFileSync(join(root,'codex-team-assets.json'),JSON.stringify({items}));
+    const first=await index(true);
+    assert.equal(first.indexed,12);assert.equal(first.duplicates,1);
+    const record=await b.refresh();
+    assert.equal(record.vault.records.length,12);assert.equal(record.vault.records[6].number,7);
+    assert.equal(JSON.stringify(await a.tool('team_asset_list')).includes('轮廓清楚'),false);
+    await assert.rejects(apply(a,'original',{numbers:[7]}),/预览/);
+    const prev=(await apply(a,'preview')).id;
+    await assert.rejects(read(a,prev,7),/授权|撤销/);
+    await grant(prev,[7,12]);
+    const preview=await a.toolContent('team_asset_preview',{requestId:prev,number:7});
+    assert.equal(preview[1].type,'image');assert.equal(preview[1].mimeType,'image/png');
+    const raw=Buffer.from(preview[1].data,'base64');
+    assert(raw.readUInt32BE(16)<=360);assert.notEqual(sum(raw),sum(png(7)));
+    await assert.rejects(read(c,prev,7),/授权|撤销/);
+    await assert.rejects(read(a,prev,8),/编号/);
+    const chosen=await a.tool('team_asset_select',{requestId:prev,choices:[{number:7,use:'脸型'},{number:12,use:'服装'}],reason:'两者轮廓便于对照'});
+    assert.deepEqual(chosen.entries.map(e=>e.master),[sum(png(7)),sum(png(12))]);
+    const linked=await a.tool('team_a2a_dispatch',{...demo,selection:chosen.id,title:'按选稿制作下一版'});
+    assert.equal((await b.task(linked.id)).selection,chosen.id);
+    const originals=(await apply(a,'original',{preview:prev,numbers:[7,12]})).id;
+    await assert.rejects(read(a,originals,7),/授权/);
+    await asset(b,'decline',{id:originals,confirmed:true});
+    await assert.rejects(read(a,originals,7),/授权/);
+    const history=(await apply(a,'history',{preview:prev,numbers:[7,12]})).id;
+    await grant(history,[7,12]);
+    assert.match((await a.tool('team_asset_history',{requestId:history,number:7})).text,/轮廓清楚/);
+    assert.match((await a.tool('team_asset_history',{requestId:history,number:12})).text,/缺少原始决策依据/);
+    await assert.rejects(a.tool('team_asset_history',{requestId:prev,number:7}),/类型/);
+    const pending=(await apply(a,'prompt',{preview:prev,numbers:[7]})).id;
+    await asset(b,'revoke',{id:prev,confirmed:true});
+    await assert.rejects(grant(pending,[7]),/撤销|到期/);
+    await assert.rejects(read(a,prev,7),/授权|撤销/);
+    await assert.rejects(apply(a,'original',{preview:prev,numbers:[7]}),/预览/);
+    const x=await a.tool('team_asset_list',{id});
+    assert(x.audit.some(e=>e.op==='get'&&e.outcome==='denied'));
+    assert(x.audit.some(e=>e.op==='revoke'));assert(x.audit.some(e=>e.op==='select'));
+    assert.equal(x.selections[0].entries[1].number,12);
+    assert.equal(JSON.stringify(x).includes('合成测试色块'),false);
+    renameSync(join(root,'drawing-07.png'),join(fixtureDir.path,'held.png'));
+    writeFileSync(join(root,'new.png'),png(13));
+    const rescanned=await index(false);
+    assert.deepEqual(rescanned.missing,['drawing-07.png']);
+    renameSync(join(root,'new.png'),join(fixtureDir.path,'unarchived.png'));
+    await index(false);
+    const records=(await b.refresh()).vault.records;
+    assert(records[6].active&&records[6].archived&&records[6].missing);
+    assert(!records[12].active&&records[12].missing);
+    await assert.rejects(asset(b,'localPreview',{number:13}),/缺失|授权/);
+    const cp=(await apply(c,'preview')).id;
+    await grant(cp,[7,12]);
+    const co=(await apply(c,'original',{preview:cp,numbers:[7,12]})).id;
+    await grant(co,[7,12]);
+    const work=await b.task(id);
+    const submit={id,version:work.version,verdict:'done',summary:'提交角色原图',body:'两张带透明通道的 PNG。',evidence:'07 与 12 号已授权给指定验收者。'};
+    await assert.rejects(b.tool('team_a2a_submit',submit),/验收者|原图/);
+    await b.tool('team_a2a_submit',{...submit,assetRequest:co});
+    const review=await c.task(id);
+    const pass={id,version:review.version,verdict:'pass',summary:'规格与版本一致',ref:review.ref,checked:true,expected:'两张透明 PNG',observed:'两张透明 PNG 宽度为 507 和 512，均高 128。',evidence:'已获取并验证原图哈希、命名、通道与尺寸。'};
+    await assert.rejects(c.tool('team_a2a_submit',pass),/原图/);
+    for(const n of [7,12]){
+      const data=await read(c,co,n);
+      assert.equal(data.image.width,500+n);assert(data.image.alpha);
+      assert.equal(data.image.format,'png');assert.equal(data.digest,sum(png(n)));
+    }
+    await c.tool('team_a2a_submit',pass);
+    const finished=await a.task(id);
+    assert.equal(finished.status,'passed');
+    assert.equal(finished.events.find(e=>e.type==='done').material.items[0].digest,sum(png(7)));
+    await asset(b,'revoke',{id:co,confirmed:true});
+    await assert.rejects(read(c,co,7),/授权|撤销/);
+    await asset(b,'unbind',{confirmed:true});
+    assert.deepEqual((await b.refresh()).vault.records,[]);
+    assert.equal(readFileSync(join(fixtureDir.path,'held.png')).length,png(7).length);
+  }finally{
+    await f.close();
+    assert.equal(dirname(realpathSync(fixtureDir.path)),base);assert.match(basename(fixtureDir.path),/^ct-images-\w{6}$/);
+    fixtureDir.remove();
+  }
+});
+test('revocation and expiry fail closed at the server clock even with a cached preview id',()=>{
+  let now=Date.now();
+  const store=new Store(':memory:'),space=new TeamSpace(store,'unit',{clock:()=>now}),ledger=new GrantLedger(space);
+  const a={self:'alpha',device:uid()},b={self:'bravo',device:uid()};
+  const id='T-0123456789AB';
+  try{
+    space.send(a,{project:space.project,eventId:uid(),id,action:'create',version:0,spec:demo});
+    const request=ledger.act(a,{eventId:uid(),task:id,action:'request',scope:'preview',purpose:'临时',query:'测试',owner:b.self});
+    const raw=png(2,360);
+    const item={number:1,name:'preview.png',digest:sum(raw),master:sum(png(1)),bytes:raw.toString('base64'),label:'预览'};
+    ledger.act(b,{action:'grant',id:request.id,eventId:uid(),items:[item],confirmed:true,minutes:1});
+    now+=60001;
+    assert.equal(ledger.state('alpha').requests[0].status,'expired');
+    assert.throws(()=>ledger.act(a,{action:'get',id:request.id,number:1}),/授权/);
+  }finally{store.close();}
+});

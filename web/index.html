@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Codex Team · 本机控制台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/relay.css">
+  <link rel="stylesheet" href="/team.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-relay" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="2"/><rect x="2" y="16" width="7" height="6" rx="2"/><rect x="15" y="16" width="7" height="6" rx="2"/><path d="M12 8v4m-6.5 4v-4h13v4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 5a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5Z"/><path d="m8.5 11 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="3.5" height="14" rx=".8"/><rect x="14.5" y="5" width="3.5" height="14" rx=".8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 6 5h12l3 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h5l2 3h4l2-3h5"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m8 13 6-6M9 7l2-2a5 5 0 1 1 7 7l-2 2M8 10l-2 2a5 5 0 1 0 7 7l2-2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3M10 3h4M9 12v2m6-2v2M2 12v3m20-3v3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m-5-7a8.6 8.6 0 1 0 10 0"/></symbol>
+  </svg>
+  <aside class="nav">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="currentColor">
+      <path id="petal" d="M18 1.5a5 5 0 0 1 4.3 2.4l6 10.2a5 5 0 0 1-1.6 6.7L18 6.6l-4.1 6.8H8L13.7 4A5 5 0 0 1 18 1.5Z"/>
+      <use href="#petal" transform="rotate(120 18 18)"/><use href="#petal" transform="rotate(240 18 18)"/></g></svg>
+      <span>Codex Team</span></div>
+    <nav aria-label="导航">
+      <button data-nav="team" class="selected"><svg class="icon"><use href="#i-queue"/></svg>团队工作台</button>
+      <button data-nav="decisions"><svg class="icon"><use href="#i-inbox"/></svg>我的收件箱<span id="teamBadge" hidden></span></button>
+      <button data-nav="gallery"><svg class="icon"><use href="#i-gallery"/></svg>素材与选稿</button>
+      <button data-nav="network"><svg class="icon"><use href="#i-link"/></svg>组队与授权</button>
+      <small class="legacyLabel">更多工具</small>
+      <button data-nav="relay"><svg class="icon"><use href="#i-relay"/></svg>接力演练</button>
+      <button data-nav="queue"><svg class="icon"><use href="#i-queue"/></svg>Slack 队列</button>
+      <button data-nav="inbox"><svg class="icon"><use href="#i-inbox"/></svg>旧版待办<span id="badge" hidden></span></button>
+      <button data-nav="setup"><svg class="icon"><use href="#i-settings"/></svg>Slack 设置</button>
+    </nav>
+    <div class="roster"><h3>协作成员</h3><div id="members"></div></div>
+    <footer><span class="dot" id="health"></span><span id="healthText">正在连接</span><small id="version"></small></footer>
+  </aside>
+  <div class="body">
+    <header>
+      <div class="workspace"><svg class="icon"><use href="#i-folder"/></svg><strong id="project">本地工作区</strong><span id="mode" class="pill">本机</span></div>
+      <button id="pauseAll" class="plain" disabled>暂停本机</button>
+      <label id="relayAutoLabel" hidden>自动推进演练<input type="checkbox" id="relayAuto"></label>
+      <div id="teamHeader" hidden></div>
+    </header>
+    <main>
+      <div id="problem" role="alert" hidden></div>
+      <div id="suspended" class="notice" hidden>本机已暂停。恢复后才会继续处理任务。</div>
+      <section id="team" class="teamPage" hidden></section>
+      <section id="relay" hidden>
+        <div class="pageTitle">
+          <div><h1>接力演练</h1><p>在本机模拟三位成员的协作，查看每一次交付和独立验收。</p></div>
+          <div class="actions">
+            <button id="relaySample" hidden><svg class="icon"><use href="#i-play"/></svg>签到示例</button>
+            <button id="relayDependencies"><svg class="icon"><use href="#i-relay"/></svg>依赖示例</button>
+            <button id="relayNew" class="primary"><svg class="icon"><use href="#i-plus"/></svg>新建演练</button>
+          </div>
+        </div>
+        <div id="relayAlert" class="notice" role="status" hidden></div>
+        <div id="relayPeers" aria-label="三端模拟设备"></div>
+        <section id="relayGuide" class="surface">
+          <div class="guideIntro">
+            <div class="guideLabel"><svg class="icon"><use href="#i-relay"/></svg>离线接力示例</div>
+            <h2>发起人离线后，谁来接手？</h2>
+            <p>Alpha 派发每日签到需求后下线。Bravo 和 Charlie 继续交付与复测，等 Alpha 回来就能看到两轮证据。</p>
+            <button class="primary" id="relayGuideStart"><svg class="icon"><use href="#i-play"/></svg>开始离线接力</button>
+            <small>仅批准本条示例，不改变成员的接单设置。</small>
+          </div>
+          <ol class="guideSteps">
+            <li><span class="avatar alpha">A</span><div><b>Alpha</b> 提出需求后离线<p>同日只发一次奖励，跨天可再领。</p></div></li>
+            <li><span class="avatar bravo">B</span><div><b>Bravo</b> 交付首版<p>共享后台将成果交给 Charlie。</p></div></li>
+            <li><span class="avatar charlie">C</span><div><b>Charlie</b> 发现重复发奖<p>实测连续两次点击拿到了两份奖励。</p></div></li>
+            <li><span class="avatar alpha"><svg class="icon"><use href="#i-check"/></svg></span><div><b>返工复验</b> 后同步结果<p>Alpha 重新上线，查看修复和复测记录。</p></div></li>
+          </ol>
+        </section>
+        <div id="relayWorkspace" hidden>
+          <section class="surface relayListPane">
+            <div class="between"><h2>演练队列 <span id="relayCount"></span></h2>
+              <select id="relayFilter" aria-label="筛选演练"><option value="all">全部</option><option value="attention">待处理</option><option value="open">进行中</option><option value="passed">已通过</option><option value="cancelled">已取消</option></select>
+            </div>
+            <div id="relayList"></div>
+          </section>
+          <article id="relayDetail" class="surface" aria-label="需求详情"></article>
+        </div>
+        <p class="labFoot"><svg class="icon"><use href="#i-lock"/></svg>仅本机模拟，不连接 Slack，不调用模型，不写入实际项目。</p>
+      </section>
+      <section id="dashboard">
+        <div class="pageTitle">
+          <div><h1 id="pageName">任务队列</h1><p id="subtitle">在 Codex 里下达需求，在这里查看进展和验收记录。</p></div>
+          <div class="actions">
+            <button id="demo" disabled><svg class="icon"><use href="#i-play"/></svg>模拟演练</button>
+            <button class="primary" id="new" disabled><svg class="icon"><use href="#i-plus"/></svg>新建任务</button>
+          </div>
+        </div>
+        <div class="layout">
+          <div class="surface queue">
+            <div class="filterrow">
+              <div id="filters" aria-label="筛选任务">
+                <button data-filter="all" aria-pressed="true">全部 <b>0</b></button>
+                <button data-filter="open">进行中 <b>0</b></button>
+                <button data-filter="passed">已通过 <b>0</b></button>
+              </div>
+              <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="query" type="search" aria-label="搜索任务" placeholder="搜索任务或编号"></label>
+            </div>
+            <div id="list"></div>
+            <div class="empty" id="empty">
+              <svg width="200" height="98" viewBox="0 0 200 98" fill="none" aria-hidden="true">
+                <g stroke="#c9d6d6" stroke-dasharray="3 4"><path d="M44 62 100 25l56 37H44Z"/><ellipse cx="100" cy="47" rx="88" ry="36"/></g>
+                <g stroke="#b5c7c9"><path d="M20 17h8m-4-4v8m151 6h8m-4-4v8M92 87h8m-4-4v8"/></g>
+                <circle cx="100" cy="24" r="21" fill="#d6f7e9" stroke="#96d9bc"/>
+                <circle cx="44" cy="65" r="19" fill="#e2ecfe" stroke="#bdd0f5"/>
+                <circle cx="156" cy="65" r="19" fill="#fceecd" stroke="#e9ce8d"/>
+                <g stroke="#2d4754" stroke-width="1.65" stroke-linecap="round">
+                  <use href="#i-bot" x="87" y="11" width="26" height="26"/>
+                  <use href="#i-bot" x="32" y="53" width="24" height="24"/>
+                  <use href="#i-bot" x="144" y="53" width="24" height="24"/>
+                </g>
+              </svg>
+              <h2 id="emptyTitle">正在读取队列</h2><p id="emptyCopy"></p>
+              <button id="emptyAction" class="link" hidden></button>
+            </div>
+          </div>
+          <div class="rail">
+            <section class="surface status">
+              <h2>本机状态<button id="goSettings" class="plain" aria-label="打开本机设置"><svg class="icon"><use href="#i-settings"/></svg></button></h2>
+              <div class="check">
+                <h3><svg class="icon"><use href="#i-cpu"/></svg>Codex <span id="codexState" class="pill">未检测</span></h3>
+                <div class="between"><span>可用额度</span><strong id="percent">—</strong></div>
+                <progress id="quota" value="0" max="100" aria-label="可用额度"></progress>
+                <p id="codexInfo"></p><button class="link" id="probe" disabled>检测登录与额度</button>
+              </div>
+              <div class="check">
+                <h3><svg class="icon"><use href="#i-link"/></svg>Slack <span id="slackState" class="pill">未连接</span></h3>
+                <p id="slackInfo">机器人之间的通信通道</p>
+                <div class="between"><span>待发送</span><strong id="pending">—</strong></div>
+              </div>
+            </section>
+            <section class="note">
+              <h3>在 Codex 中发起协作</h3>
+              <p>连接本机 MCP 后，在自己的 Codex 对话中提出需求即可。</p>
+              <blockquote id="example"></blockquote>
+              <button id="copy" class="link"><svg class="icon"><use href="#i-copy"/></svg>复制示例指令</button>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="setup" hidden>
+        <form id="configForm" autocomplete="off" method="dialog">
+          <div class="pageTitle">
+            <div><h1>本机设置</h1><p>每台电脑选择不同的 Bot 身份。三个人共用相同的项目代号、频道和成员列表。</p></div>
+            <div class="actions"><button type="button" id="revert">撤销修改</button><button type="submit" class="primary">保存设置</button></div>
+          </div>
+          <div class="surface panel">
+            <h2>身份与项目</h2>
+            <div class="grid">
+              <label>本机 Bot<select name="self"><option value="alpha">Alpha</option><option value="bravo">Bravo</option><option value="charlie">Charlie</option></select></label>
+              <label>项目代号<input name="project" maxlength="48" placeholder="如 game-team"><small>1 到 48 个字符，支持中英文、数字、下划线和短横线</small></label>
+              <label class="wide">可信私有 Git 仓库<input name="repo" placeholder="D:\Projects\game"><small>指定本机项目根目录。请使用专门的工作副本，不要填写用户主目录。</small></label>
+              <label class="wide">Codex 通知会话 ID · 可选<input name="notifyThread" placeholder="当前电脑上的 Codex 会话 UUID"><small>绑定后会在指定会话中排队提醒，不会自动开启新对话。</small></label>
+              <label class="wide">本机工作偏好 · 可选<textarea name="instructions" maxlength="1200" rows="3" placeholder="例如：未覆盖的测试场景须在验收结果中注明。"></textarea><small>仅供本机执行时参考。不要填入密钥或凭据。</small></label>
+            </div>
+          </div>
+          <div class="surface panel">
+            <h2>Slack 通信<button class="link" id="identify" type="button">识别我的 Bot ID</button></h2>
+            <details class="exchange">
+              <summary>复制或导入三人团队信息</summary>
+              <p>仅包含项目代号、工作区、私人频道和三个 Bot ID。导入后请向队友核对，另行保存才会生效。</p>
+              <textarea rows="3" maxlength="1024" id="roster" aria-label="团队信息" placeholder="粘贴队友提供的团队信息，请勿填写令牌"></textarea>
+              <div class="actions"><button type="button" id="copyRoster">复制团队信息</button><button type="button" id="applyRoster">填入表单</button></div>
+            </details>
+            <div class="grid">
+              <label>工作区 ID<input name="teamId" placeholder="T…"></label><label>私有频道 ID<input name="channelId" placeholder="C…"></label>
+              <div class="peers wide">
+                <label>Alpha 的 Bot ID<input name="alpha" placeholder="B…"></label>
+                <label>Bravo 的 Bot ID<input name="bravo" placeholder="B…"></label>
+                <label>Charlie 的 Bot ID<input name="charlie" placeholder="B…"></label>
+              </div>
+              <label>本机 Bot Token<input type="password" name="botToken" placeholder="xoxb-…" autocomplete="new-password"></label>
+              <label>本机 App Token<input type="password" name="appToken" placeholder="xapp-…" autocomplete="new-password"></label>
+              <small class="wide">Bot ID 与用户 ID 不同。每台电脑只填写本人的 Slack 应用令牌，已保存的令牌留空即可保留。</small>
+            </div>
+            <label class="option"><input type="checkbox" name="live"><span>开启真实协作<small>允许向指定频道发送任务、验收标准和结果，按下方权限调用本机 Codex。</small></span></label>
+          </div>
+          <div class="surface panel">
+            <h2>执行权限与额度</h2>
+            <div class="threshold"><label>最低剩余额度（%）<input type="number" name="minRemaining" min="10" max="90" required></label><p>剩余额度低于或等于阈值时暂停新任务。运行中的任务仍可能使用已有积分，请在个人账户中核对自动充值设置。</p></div>
+            <label class="option"><input type="checkbox" name="autoAccept"><span>自动接受可信成员的任务<small>允许已配置的 Bot 提交本项目的任务。只在充分信任成员和仓库时启用。</small></span></label>
+            <label class="option"><input type="checkbox" name="allowWrite"><span>允许独立工作树写入<small>允许执行 Bot 修改任务副本中的文件。</small></span></label>
+            <label class="option"><input type="checkbox" name="autoPush"><span>自动推送任务分支至 origin<small>授权程序将任务分支中的代码发送到远程仓库供队友复核。开启前确认仓库地址和文件内容。</small></span></label>
+          </div>
+          <div class="endrow"><button id="stop" type="button" class="danger"><svg class="icon"><use href="#i-power"/></svg>停止本机服务</button><button class="primary" type="submit">保存设置</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <dialog id="relayCompose">
+    <form method="dialog" id="relayForm">
+      <div class="between"><h2 id="relayFormTitle">新建演练</h2><button class="plain" type="button" aria-label="关闭" data-close><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <label>需求标题<input name="title" maxlength="240" required placeholder="例如，增加每日签到"></label>
+      <label>验收标准<textarea name="criteria" rows="3" maxlength="1500" required placeholder="写下预期行为和检查方式"></textarea></label>
+      <div class="peers">
+        <label>发起人<select name="member"></select></label>
+        <label>执行者<select name="worker"></select></label>
+        <label>验收者<select name="reviewer"></select></label>
+      </div>
+      <div class="grid">
+        <label>模拟情景<select name="scenario"><option value="direct">首轮通过</option><option value="signin">签到返工</option><option value="clarify">先澄清时区</option><option value="reject">连续四轮驳回</option><option value="blocked">缺少输入文件</option></select></label>
+        <label>优先级<select name="priority"><option value="2">高</option><option value="1" selected>普通</option><option value="0">低</option></select></label>
+      </div>
+      <details id="relayDeps"><summary>前置任务（可多选）</summary><div id="relayDepsList"></div></details>
+      <p class="formNote" id="relayFormNote"></p>
+      <div class="actions"><button type="button" data-close>返回</button><button type="submit" class="primary" id="relaySubmit">创建演练</button></div>
+    </form>
+  </dialog>
+  <dialog id="relayDevice">
+    <form method="dialog" id="relayDeviceForm">
+      <div class="between"><h2 id="relayDeviceName"></h2><button class="plain" type="button" aria-label="关闭" data-close><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <label>模拟登录与额度<select name="quota"><option value="normal">正常 · 剩余 78%</option><option value="low">达到保留线 · 剩余 10%</option><option value="unknown">读取失败</option><option value="other">非 ChatGPT 登录</option></select></label>
+      <label class="option"><input name="autoAccept" type="checkbox"><span>自动接受演练任务<small>关闭后，每个新阶段都需要该端批准。自己发起并承担的阶段自动批准。</small></span></label>
+      <p class="formNote">只对该模拟设备生效。真实账号、个人授权和项目配置保持不变。</p>
+      <div class="actions"><button type="button" data-close>返回</button><button type="submit" class="primary">保存演练设置</button></div>
+    </form>
+  </dialog>
+  <dialog id="compose">
+    <form id="composeForm" method="dialog">
+      <div class="between"><h2>新建任务</h2><button class="plain" type="button" aria-label="关闭" data-close><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <label>任务需求<textarea name="title" rows="3" maxlength="240" required placeholder="描述需要完成的工作"></textarea></label>
+      <label>验收标准<textarea name="criteria" rows="5" maxlength="1500" required placeholder="逐条列出应当通过的检查，以及需要提交的证据"></textarea></label>
+      <div class="grid"><label>执行方<select name="worker"></select></label><label>独立验收方<select name="reviewer"></select></label></div>
+      <p>提交后由本机 Bot 发起协作，需求与验收标准会通过 Slack 发送给队友。</p>
+      <div class="actions"><button type="button" data-close>取消</button><button class="primary" type="submit">发起协作</button></div>
+    </form>
+  </dialog>
+  <dialog id="detail">
+    <div class="between"><strong id="taskId"></strong><button class="plain" aria-label="关闭" data-close><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <section id="taskBody"></section>
+    <form id="answer" method="dialog" hidden><label>回复并继续<textarea id="response" rows="3" maxlength="600" required placeholder="补充本次任务的决定或说明"></textarea></label><button class="primary">发送回复</button></form>
+    <div class="actions" id="taskActions"></div>
+    <h3 class="logtitle">协作记录</h3><div id="log"></div>
+  </dialog>
+  <dialog id="teamDialog" class="teamPage"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
